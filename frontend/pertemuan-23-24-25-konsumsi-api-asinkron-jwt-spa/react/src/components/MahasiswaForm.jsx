@@ -1,7 +1,4 @@
-// Mini Project - Pertemuan 23-24-25: Controlled form dengan validasi sisi klien (sudah lengkap dari Pertemuan 21-22)
-// onTambah kini memanggil API sungguhan lewat Axios di App.jsx.
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function validate(form) {
   const errors = {};
@@ -10,10 +7,23 @@ function validate(form) {
   return errors;
 }
 
-function MahasiswaForm({ onTambah }) {
+function MahasiswaForm({ onTambah, onUpdate, editingMahasiswa, onBatalEdit }) {
   const [form, setForm] = useState({ nama: "", nim: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+
+  // Isi form saat mode Edit aktif, atau kosongkan saat kembali ke mode Tambah
+  useEffect(() => {
+    if (editingMahasiswa) {
+      setForm({ nama: editingMahasiswa.nama, nim: editingMahasiswa.nim });
+      setErrors({});
+      setTouched({});
+    } else {
+      setForm({ nama: "", nim: "" });
+      setErrors({});
+      setTouched({});
+    }
+  }, [editingMahasiswa]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -26,17 +36,26 @@ function MahasiswaForm({ onTambah }) {
     setErrors(validate({ ...form }));
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const validationErrors = validate(form);
     setErrors(validationErrors);
     setTouched({ nama: true, nim: true });
     if (Object.keys(validationErrors).length > 0) return;
 
-    onTambah({ ...form });
-    setForm({ nama: "", nim: "" });
-    setTouched({});
-    setErrors({});
+    let berhasil = false;
+    if (editingMahasiswa) {
+      const id = editingMahasiswa._id || editingMahasiswa.id;
+      berhasil = await onUpdate(id, { ...form });
+    } else {
+      berhasil = await onTambah({ ...form });
+    }
+
+    if (berhasil) {
+      setForm({ nama: "", nim: "" });
+      setTouched({});
+      setErrors({});
+    }
   }
 
   return (
@@ -64,8 +83,14 @@ function MahasiswaForm({ onTambah }) {
       </div>
 
       <button type="submit" disabled={Object.keys(validate(form)).length > 0}>
-        Tambah
+        {editingMahasiswa ? "Simpan" : "Tambah"}
       </button>
+
+      {editingMahasiswa && (
+        <button type="button" onClick={onBatalEdit}>
+          Batal
+        </button>
+      )}
     </form>
   );
 }

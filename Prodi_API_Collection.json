@@ -1,0 +1,372 @@
+{
+    "info": {
+        "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "name": "PAW II - Pengujian Endpoint Prodi",
+        "description": "Collection pengujian lengkap CRUD Prodi beserta skenario autentikasi JWT dan validasi.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "prodiId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "0. Login (Ambil Token JWT)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "const res = pm.response.json();",
+                            "const token = res.token || res.accessToken || res.data?.token || res.data?.accessToken;",
+                            "if (token) {",
+                            "    pm.environment.set(\"token\", token);",
+                            "    pm.collectionVariables.set(\"token\", token);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"username\": \"Celline\",\n  \"password\": \"12345678\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/auth/login",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "login"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "1. GET Semua Prodi (Tanpa Token - 200)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/prodi",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "2. POST Prodi Tanpa Token (Harus 401)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"Teknik Elektro\",\n  \"jenjang\": \"S1\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "3. POST Prodi Dengan Token & Data Valid (201)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "const res = pm.response.json();",
+                            "const id = res._id || res.data?._id || res.id || res.data?.id;",
+                            "if (id) {",
+                            "    pm.environment.set(\"prodiId\", id);",
+                            "    pm.collectionVariables.set(\"prodiId\", id);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"Informatika\",\n  \"jenjang\": \"S1\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "4. GET Detail Prodi By ID Tanpa Token (200)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "5. POST Prodi Data Tidak Valid (Harus 400)",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"\",\n  \"jenjang\": \"D4\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "6. PUT Prodi Tanpa Token (Harus 401)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"Sistem Informasi\",\n  \"jenjang\": \"S1\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "7. PUT Prodi Data Tidak Valid (Harus 400)",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"Sistem Informasi\",\n  \"jenjang\": \"S3\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "8. PUT Prodi Dengan Token & Data Valid (200)",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"nama\": \"Sistem Informasi\",\n  \"jenjang\": \"S2\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "9. DELETE Prodi Tanpa Token (Harus 401)",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "10. DELETE Prodi Dengan Token (204 Tanpa Body)",
+            "request": {
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "11. GET Prodi Yang Sudah Dihapus (Harus 404)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/prodi/{{prodiId}}",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "prodi",
+                        "{{prodiId}}"
+                    ]
+                }
+            }
+        }
+    ]
+}
