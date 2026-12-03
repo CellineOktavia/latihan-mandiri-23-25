@@ -7,19 +7,29 @@ function validate(form) {
   return errors;
 }
 
-function MahasiswaForm({ onTambah, onUpdate, editingMahasiswa, onBatalEdit }) {
-  const [form, setForm] = useState({ nama: "", nim: "" });
+function MahasiswaForm({
+  onTambah,
+  onUpdate,
+  editingMahasiswa,
+  onBatalEdit,
+  prodiList = [],
+}) {
+  const [form, setForm] = useState({ nama: "", nim: "", prodiId: "" });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
   // Isi form saat mode Edit aktif, atau kosongkan saat kembali ke mode Tambah
   useEffect(() => {
     if (editingMahasiswa) {
-      setForm({ nama: editingMahasiswa.nama, nim: editingMahasiswa.nim });
+      setForm({
+        nama: editingMahasiswa.nama || "",
+        nim: editingMahasiswa.nim || "",
+        prodiId: editingMahasiswa.prodiId?._id || editingMahasiswa.prodiId || "",
+      });
       setErrors({});
       setTouched({});
     } else {
-      setForm({ nama: "", nim: "" });
+      setForm({ nama: "", nim: "", prodiId: "" });
       setErrors({});
       setTouched({});
     }
@@ -43,16 +53,22 @@ function MahasiswaForm({ onTambah, onUpdate, editingMahasiswa, onBatalEdit }) {
     setTouched({ nama: true, nim: true });
     if (Object.keys(validationErrors).length > 0) return;
 
+    const payload = {
+      nama: form.nama,
+      nim: form.nim,
+      prodiId: form.prodiId || null,
+    };
+
     let berhasil = false;
     if (editingMahasiswa) {
       const id = editingMahasiswa._id || editingMahasiswa.id;
-      berhasil = await onUpdate(id, { ...form });
+      berhasil = await onUpdate(id, payload);
     } else {
-      berhasil = await onTambah({ ...form });
+      berhasil = await onTambah(payload);
     }
 
     if (berhasil) {
-      setForm({ nama: "", nim: "" });
+      setForm({ nama: "", nim: "", prodiId: "" });
       setTouched({});
       setErrors({});
     }
@@ -80,6 +96,17 @@ function MahasiswaForm({ onTambah, onUpdate, editingMahasiswa, onBatalEdit }) {
           onBlur={handleBlur}
         />
         {touched.nim && errors.nim && <span className="error">{errors.nim}</span>}
+      </div>
+
+      <div className="field">
+        <select name="prodiId" value={form.prodiId} onChange={handleChange}>
+          <option value="">-- Pilih Program Studi --</option>
+          {prodiList.map((p) => (
+            <option key={p._id || p.id} value={p._id || p.id}>
+              {p.nama} ({p.jenjang})
+            </option>
+          ))}
+        </select>
       </div>
 
       <button type="submit" disabled={Object.keys(validate(form)).length > 0}>

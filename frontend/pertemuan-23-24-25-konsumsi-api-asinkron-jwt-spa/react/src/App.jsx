@@ -14,6 +14,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 function DaftarMahasiswaPage() {
   const [mahasiswa, setMahasiswa] = useState([]);
+  const [prodiList, setProdiList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [keyword, setKeyword] = useState("");
@@ -23,9 +24,17 @@ function DaftarMahasiswaPage() {
   useEffect(() => {
     api
       .get("/mahasiswa")
-      .then((res) => setMahasiswa(res.data.data))
+      .then((res) => setMahasiswa(res.data.data || res.data))
       .catch(() => setError("Gagal memuat data mahasiswa"))
       .finally(() => setLoading(false));
+
+    api
+      .get("/prodi")
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : res.data.data || [];
+        setProdiList(list);
+      })
+      .catch(() => {});
   }, []);
 
   function tanganiErrorApi(err, pesanDefault) {
@@ -106,6 +115,7 @@ function DaftarMahasiswaPage() {
             onUpdate={handleUpdate}
             editingMahasiswa={editingMahasiswa}
             onBatalEdit={() => setEditingMahasiswa(null)}
+            prodiList={prodiList}
           />
           <button className="logout-button" onClick={handleLogout}>
             Logout

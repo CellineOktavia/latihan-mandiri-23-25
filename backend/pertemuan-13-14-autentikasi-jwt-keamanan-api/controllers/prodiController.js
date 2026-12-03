@@ -1,4 +1,5 @@
 const Prodi = require("../models/prodiModel");
+const Mahasiswa = require("../models/mahasiswaModel");
 
 exports.getAll = async (req, res) => {
   const data = await Prodi.find();
@@ -26,6 +27,14 @@ exports.update = async (req, res) => {
 };
 
 exports.remove = async (req, res) => {
+  const dipakaiMahasiswa = await Mahasiswa.exists({ prodiId: req.params.id });
+  if (dipakaiMahasiswa) {
+    throw {
+      status: 400,
+      message: "Program studi tidak dapat dihapus karena masih digunakan oleh mahasiswa.",
+    };
+  }
+
   const data = await Prodi.findByIdAndDelete(req.params.id);
   if (!data) throw { status: 404, message: "Prodi tidak ditemukan" };
   res.status(204).send();

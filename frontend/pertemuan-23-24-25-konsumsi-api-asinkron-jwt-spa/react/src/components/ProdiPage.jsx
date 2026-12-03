@@ -3,6 +3,7 @@ import api from "../api/axiosInstance";
 import ProdiForm from "./ProdiForm";
 import ProdiList from "./ProdiList";
 import LoginForm from "./LoginForm";
+import SearchBar from "./SearchBar";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -10,6 +11,8 @@ function ProdiPage() {
   const [prodi, setProdi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState("");
+  const [keyword, setKeyword] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
   const [editingProdi, setEditingProdi] = useState(null);
 
@@ -34,10 +37,13 @@ function ProdiPage() {
     }
 
     const pesanServer = err.response?.data?.message || err.response?.data?.error;
-    alert(pesanServer || pesanDefault);
+    const pesanAkhir = pesanServer || pesanDefault;
+    setActionError(pesanAkhir);
+    alert(pesanAkhir);
   }
 
   async function handleTambah(prodiBaru) {
+    setActionError("");
     try {
       const res = await api.post("/prodi", prodiBaru);
       const dataBaru = res.data.data || res.data;
@@ -50,6 +56,7 @@ function ProdiPage() {
   }
 
   async function handleUpdate(id, dataTerbaru) {
+    setActionError("");
     try {
       const res = await api.put(`/prodi/${id}`, dataTerbaru);
       const dataUpdated = res.data.data || res.data;
@@ -71,6 +78,7 @@ function ProdiPage() {
     );
     if (!yakin) return;
 
+    setActionError("");
     try {
       await api.delete(`/prodi/${id}`);
       setProdi((prev) => prev.filter((p) => (p._id || p.id) !== id));
@@ -87,7 +95,12 @@ function ProdiPage() {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
     setEditingProdi(null);
+    setActionError("");
   }
+
+  const prodiTersaring = prodi.filter((p) =>
+    p.nama.toLowerCase().includes(keyword.toLowerCase())
+  );
 
   return (
     <>
@@ -107,11 +120,14 @@ function ProdiPage() {
         <LoginForm onLoginBerhasil={() => setIsLoggedIn(true)} />
       )}
 
+      <SearchBar keyword={keyword} onSearch={setKeyword} />
+
+      {actionError && <p className="error">{actionError}</p>}
       {loading && <p>Memuat...</p>}
       {error && <p className="error">{error}</p>}
       {!loading && !error && (
         <ProdiList
-          prodi={prodi}
+          prodi={prodiTersaring}
           isLoggedIn={isLoggedIn}
           onEdit={(item) => setEditingProdi(item)}
           onHapus={handleHapus}

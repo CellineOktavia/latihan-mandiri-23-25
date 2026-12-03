@@ -1,4 +1,4 @@
-// Mini Project - Pertemuan 13-14: Controller Mahasiswa (sudah lengkap, dari Pertemuan 11-12)
+// Mini Project - Pertemuan 13-14: Controller Mahasiswa
 
 const Mahasiswa = require("../models/mahasiswaModel");
 
@@ -34,15 +34,25 @@ exports.getById = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-  const mahasiswa = await Mahasiswa.create(req.body);
+  const payload = {
+    ...req.body,
+    prodiId: req.body.prodiId || null,
+  };
+  const mahasiswa = await Mahasiswa.create(payload);
+  await mahasiswa.populate("prodiId");
   res.status(201).json(mahasiswa);
 };
 
 exports.update = async (req, res) => {
-  const data = await Mahasiswa.findByIdAndUpdate(req.params.id, req.body, {
+  const payload = {
+    ...req.body,
+    prodiId: req.body.prodiId || null,
+  };
+  const data = await Mahasiswa.findByIdAndUpdate(req.params.id, payload, {
     new: true,
     runValidators: true,
-  });
+  }).populate("prodiId");
+
   if (!data) throw { status: 404, message: "Tidak ditemukan" };
   res.json(data);
 };
